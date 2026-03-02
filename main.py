@@ -1,4 +1,5 @@
-from openai import OpenAI
+from langchain_openai import ChatOpenAI
+from langchain.prompts import PromptTemplate
 from dotenv import load_dotenv
 import os
 
@@ -7,25 +8,29 @@ api_key = os.getenv("OPENAI_API_KEY")
 
 numero_dias = 7
 numero_criancas = 2
-atividade = "musica"
+atividade = "praia"
 
-prompt = f"Crie um roteiro de viagem de {numero_dias} dias, para uma familia com {numero_criancas} criancas, que gosta de {atividade}"
-
-
-cliente = OpenAI(api_key=api_key)
-
-resposta = cliente.chat.completions.create(
-    model="gpt-3.5-turbo",
-    messages=[
-        {
-            "role": "system",
-            "content": "VocÊ é um assistente de roteiro de viagem para familias com criancas"
-        },
-        {
-            "role": "user",
-            "content": prompt
-        }
-    ]
+modelo_de_prompt = PromptTemplate(
+    template ="""
+            Crie um roteiro de viagem de {numero_dias} dias, 
+            para uma familia com {numero_criancas} criancas,
+            que gosta de {atividade}
+            """
 )
 
-print(resposta)
+prompt = modelo_de_prompt.format(
+    numero_dias=numero_dias,
+    numero_criancas=numero_criancas,   
+    atividade=atividade
+)
+
+print(prompt)
+
+modelo = ChatOpenAI(model="gpt-3.5-turbo",
+                    temperature=0.5,
+                    api_key=api_key
+                )
+
+resposta = modelo.invoke(prompt)
+
+print(resposta.content)
