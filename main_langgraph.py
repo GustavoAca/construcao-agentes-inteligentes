@@ -41,14 +41,14 @@ prompt_roteador = ChatPromptTemplate.from_messages(
     ]
 ) 
 
-roteador = prompt_roteador | modelo | Rota
+roteador = prompt_roteador | modelo.with_structured_output(Rota)
 
 def responda(pergunta: str):
-    rota = roteador.invoke({"query": pergunta})
+    rota = roteador.invoke({"query": pergunta})["destino"]
     print(f"Rota: {rota}")
-    if rota["content"] == "praia":
+    if rota == "praia":
         return cadeia_praia.invoke({"query": pergunta})
-    elif rota["content"] == "montanha":
+    elif rota == "montanha":
         return cadeia_montanha.invoke({"query": pergunta})
     
 print(responda("Quero surfar em um lugar quente"))
