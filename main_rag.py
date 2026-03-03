@@ -1,6 +1,6 @@
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
-from langchain_google_genai.embeddings import GoogleEmbeddings
+from langchain_google_genai.embeddings import GoogleGenerativeAIEmbeddings
 # from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from langchain_core.prompts import PromptTemplate
 from langchain_community.document_loaders import TextLoader
@@ -14,14 +14,13 @@ load_dotenv()
 api_key = os.getenv("GEMINI_API_KEY")
 
 modelo = ChatGoogleGenerativeAI(
-    model="gemini-2.5-flash",
+    model="gemini-2.5-flash-lite",
     temperature=0.5,
     api_key=api_key
 )
 
-embeddings = GoogleEmbeddings(
-    api_key=api_key,
-    model="textembedding-gecko"  # Modelo de embeddings do Google
+embeddings = GoogleGenerativeAIEmbeddings(
+    model="models/gemini-embedding-001"
 )
 
 documento = TextLoader(
@@ -51,7 +50,7 @@ def responder(pergunta: str):
     trechos = dados_recuperados.invoke(pergunta)
     contexto = "\n\n".join(um_trecho.page_content for um_trecho in trechos)
     return cadeia.invoke({
-        "query": pergunta, contexto:contexto
+        "query": pergunta, "contexto":contexto
     })
 
 print(responder("Como devo proceder caso tenha um item roubado?"))
